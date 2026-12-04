@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pest\Rector\Rules;
 
 use Pest\Rector\AbstractRector;
+use Pest\Rector\Analyzer\PestChainAnalyzer;
 use Pest\Rector\ValueObject\CodeSample\CodeSample;
 use Pest\Rector\ValueObject\RuleDefinition;
 use PhpParser\Node;
@@ -70,6 +71,14 @@ CODE_SAMPLE
             return null;
         }
 
+        if ($node->isFirstClassCallable()) {
+            return null;
+        }
+
+        if (! PestChainAnalyzer::isDirectExpectMethod($node)) {
+            return null;
+        }
+
         $expectCall = $this->getExpectFuncCall($node);
         if (! $expectCall instanceof FuncCall) {
             return null;
@@ -108,9 +117,9 @@ CODE_SAMPLE
         if ($needsNot) {
             $notProperty = new PropertyFetch($expectCall, 'not');
 
-            return new MethodCall($notProperty, 'toBe', [new Arg($right)]);
+            return new MethodCall($notProperty, 'toBe', [new Arg($right), ...$node->args]);
         }
 
-        return new MethodCall($expectCall, 'toBe', [new Arg($right)]);
+        return new MethodCall($expectCall, 'toBe', [new Arg($right), ...$node->args]);
     }
 }
