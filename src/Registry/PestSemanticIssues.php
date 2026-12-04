@@ -127,7 +127,7 @@ final class PestSemanticIssues
             self::BEFORE_ALL_IN_DESCRIBE => new PestSemanticIssue(
                 self::BEFORE_ALL_IN_DESCRIBE,
                 'beforeAll() cannot be used inside describe() blocks. Use beforeEach() instead.',
-                [self::BEFORE_ALL_IN_DESCRIBE, 'pest.beforeAllInDescribe'],
+                [self::BEFORE_ALL_IN_DESCRIBE, 'pest.beforeAllInDescribe', 'pest.lifecycle.beforeAllDisallowed'],
                 PestSemanticCategory::LIFECYCLE,
                 PestSemanticFixCategory::NORMALIZATION,
                 PestSemanticFixability::AUTO_FIXABLE,
@@ -144,7 +144,7 @@ final class PestSemanticIssues
             self::AFTER_ALL_IN_DESCRIBE => new PestSemanticIssue(
                 self::AFTER_ALL_IN_DESCRIBE,
                 'afterAll() cannot be used inside describe() blocks. Use afterEach() instead.',
-                [self::AFTER_ALL_IN_DESCRIBE, 'pest.afterAllInDescribe'],
+                [self::AFTER_ALL_IN_DESCRIBE, 'pest.afterAllInDescribe', 'pest.lifecycle.afterAllDisallowed'],
                 PestSemanticCategory::LIFECYCLE,
                 PestSemanticFixCategory::NORMALIZATION,
                 PestSemanticFixability::AUTO_FIXABLE,
