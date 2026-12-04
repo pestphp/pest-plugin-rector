@@ -174,7 +174,7 @@ CODE_SAMPLE
             $consumedExpectations++;
         }
 
-        if (! $exception instanceof Expr || $consumedExpectations === 0) {
+        if (! $exception instanceof Expr) {
             return null;
         }
 
