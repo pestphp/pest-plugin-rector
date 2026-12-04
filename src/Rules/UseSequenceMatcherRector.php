@@ -168,7 +168,7 @@ CODE_SAMPLE
             $expectedIndex++;
         }
 
-        if (count($chains) < 2 || ! $baseVariable instanceof Expr) {
+        if (! $baseVariable instanceof Expr || count($chains) < 2) {
             return null;
         }
 
