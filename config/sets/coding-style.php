@@ -35,6 +35,7 @@ use Pest\Rector\Rules\UseToBeDomainRector;
 use Pest\Rector\Rules\UseToBeEmailRector;
 use Pest\Rector\Rules\UseToBeEmptyRector;
 use Pest\Rector\Rules\UseToBeFileRector;
+use Pest\Rector\Rules\UseToBeHexadecimalRector;
 use Pest\Rector\Rules\UseToBeHostnameRector;
 use Pest\Rector\Rules\UseToBeInfiniteRector;
 use Pest\Rector\Rules\UseToBeInRector;
@@ -160,6 +161,7 @@ return static function (RectorConfig $rectorConfig): void {
     // extensions. SimplifyFilesystemMatchersRector covers the cases where the
     // file/directory kind is known (is_file() && is_readable(), etc.).
     $rectorConfig->rule(UseToBeFileRector::class);
+    $rectorConfig->rule(UseToBeHexadecimalRector::class);
     $rectorConfig->rule(UseToBeDirectoryRector::class);
     $rectorConfig->rule(SimplifyFilesystemMatchersRector::class);
 
