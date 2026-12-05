@@ -29,8 +29,8 @@ final class UseToMatchArrayRector extends AbstractRector
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-expect($array['name'])->toBe('Nuno');
-expect($array['email'])->toBe('nuno@example.com');
+expect($array['name'])->toEqual('Nuno');
+expect($array['email'])->toEqual('nuno@example.com');
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
@@ -233,10 +233,6 @@ CODE_SAMPLE
 
     private function getAssertionMethod(MethodCall $methodCall): ?string
     {
-        if ($this->isName($methodCall->name, 'toBe')) {
-            return 'toBe';
-        }
-
         if ($this->isName($methodCall->name, 'toEqual')) {
             return 'toEqual';
         }
