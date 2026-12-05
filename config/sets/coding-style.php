@@ -39,6 +39,7 @@ use Pest\Rector\Rules\UseToBeJsonRector;
 use Pest\Rector\Rules\UseToBeListRector;
 use Pest\Rector\Rules\UseToBeLowercaseRector;
 use Pest\Rector\Rules\UseToBeNanRector;
+use Pest\Rector\Rules\UseToBeUlidRector;
 use Pest\Rector\Rules\UseToBeUppercaseRector;
 use Pest\Rector\Rules\UseToBeUrlRector;
 use Pest\Rector\Rules\UseToBeUuidRector;
@@ -139,6 +140,7 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToBeJsonRector::class);
     $rectorConfig->rule(UseToBeUrlRector::class);
     $rectorConfig->rule(UseToBeUuidRector::class);
+    $rectorConfig->rule(UseToBeUlidRector::class);
     $rectorConfig->rule(UseToBeUppercaseRector::class);
     $rectorConfig->rule(UseToBeLowercaseRector::class);
     $rectorConfig->rule(UseToBeAlphaRector::class);
