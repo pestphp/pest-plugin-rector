@@ -33,6 +33,7 @@ use Pest\Rector\Rules\UseToBeDigitsRector;
 use Pest\Rector\Rules\UseToBeDirectoryRector;
 use Pest\Rector\Rules\UseToBeEmptyRector;
 use Pest\Rector\Rules\UseToBeFileRector;
+use Pest\Rector\Rules\UseToBeHostnameRector;
 use Pest\Rector\Rules\UseToBeInfiniteRector;
 use Pest\Rector\Rules\UseToBeInRector;
 use Pest\Rector\Rules\UseToBeJsonRector;
@@ -138,6 +139,7 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToMatchRector::class);
     $rectorConfig->rule(UseToBeJsonRector::class);
     $rectorConfig->rule(UseToBeUrlRector::class);
+    $rectorConfig->rule(UseToBeHostnameRector::class);
     $rectorConfig->rule(UseToBeUuidRector::class);
     $rectorConfig->rule(UseToBeUppercaseRector::class);
     $rectorConfig->rule(UseToBeLowercaseRector::class);
