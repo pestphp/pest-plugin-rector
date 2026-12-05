@@ -16,6 +16,8 @@ use PhpParser\Node\Expr\ArrayItem;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Enum\NodeGroup;
 
@@ -249,6 +251,17 @@ CODE_SAMPLE
      */
     private function allValidExpectations(array $expectations): bool
     {
-        return array_all($expectations, fn (array $expectation): bool => $expectation['key'] !== null && $expectation['value'] !== null);
+        $seen = [];
+
+        foreach ($expectations as $expectation) {
+            $key = $expectation['key'];
+            if ((! $key instanceof Int_ && ! $key instanceof String_) || $expectation['value'] === null || isset($seen[$key->value])) {
+                return false;
+            }
+
+            $seen[$key->value] = true;
+        }
+
+        return true;
     }
 }
