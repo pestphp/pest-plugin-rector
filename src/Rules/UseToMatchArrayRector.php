@@ -15,6 +15,7 @@ use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrayItem;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -84,6 +85,13 @@ CODE_SAMPLE
 
             $firstArray = $this->getArrayFromExpect($firstExpect);
             if (! $firstArray instanceof Node) {
+                $newStmts[] = $stmt;
+                $i++;
+
+                continue;
+            }
+
+            if (! $firstArray instanceof Variable || ! is_string($firstArray->name)) {
                 $newStmts[] = $stmt;
                 $i++;
 
