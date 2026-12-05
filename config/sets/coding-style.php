@@ -28,6 +28,7 @@ use Pest\Rector\Rules\UseSequenceMatcherRector;
 use Pest\Rector\Rules\UseStrictEqualityMatchersRector;
 use Pest\Rector\Rules\UseToBeAlphaNumericRector;
 use Pest\Rector\Rules\UseToBeAlphaRector;
+use Pest\Rector\Rules\UseToBeBase64Rector;
 use Pest\Rector\Rules\UseToBeBetweenRector;
 use Pest\Rector\Rules\UseToBeDigitsRector;
 use Pest\Rector\Rules\UseToBeDirectoryRector;
@@ -137,6 +138,7 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToHaveLengthRector::class);
     $rectorConfig->rule(UseToMatchRector::class);
     $rectorConfig->rule(UseToBeJsonRector::class);
+    $rectorConfig->rule(UseToBeBase64Rector::class);
     $rectorConfig->rule(UseToBeUrlRector::class);
     $rectorConfig->rule(UseToBeUuidRector::class);
     $rectorConfig->rule(UseToBeUppercaseRector::class);
