@@ -46,7 +46,6 @@ use Pest\Rector\Rules\UseToContainEqualRector;
 use Pest\Rector\Rules\UseToContainOnlyInstancesOfRector;
 use Pest\Rector\Rules\UseToContainRector;
 use Pest\Rector\Rules\UseToEndWithRector;
-use Pest\Rector\Rules\UseToEqualCanonicalizingRector;
 use Pest\Rector\Rules\UseToEqualWithDeltaRector;
 use Pest\Rector\Rules\UseToHaveCountRector;
 use Pest\Rector\Rules\UseToHaveKeyRector;
@@ -117,7 +116,6 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToBeBetweenRector::class);
     $rectorConfig->rule(UseToBeInRector::class);
     $rectorConfig->rule(UseToBeEmptyRector::class);
-    $rectorConfig->rule(UseToEqualCanonicalizingRector::class);
     $rectorConfig->rule(UseToEqualWithDeltaRector::class);
 
     // Array matchers
