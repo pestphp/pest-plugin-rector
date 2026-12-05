@@ -35,6 +35,7 @@ use Pest\Rector\Rules\UseToBeDomainRector;
 use Pest\Rector\Rules\UseToBeEmailRector;
 use Pest\Rector\Rules\UseToBeEmptyRector;
 use Pest\Rector\Rules\UseToBeFileRector;
+use Pest\Rector\Rules\UseToBeHostnameRector;
 use Pest\Rector\Rules\UseToBeInfiniteRector;
 use Pest\Rector\Rules\UseToBeInRector;
 use Pest\Rector\Rules\UseToBeIpAddressRector;
@@ -142,6 +143,7 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToBeUrlRector::class);
     $rectorConfig->rule(UseToBeDomainRector::class);
     $rectorConfig->rule(UseToBeEmailRector::class);
+    $rectorConfig->rule(UseToBeHostnameRector::class);
     $rectorConfig->rule(UseToBeIpAddressRector::class);
     $rectorConfig->rule(UseToBeMacAddressRector::class);
     $rectorConfig->rule(UseToBeUuidRector::class);
