@@ -105,7 +105,7 @@ CODE_SAMPLE
                 continue;
             }
 
-            $newMethods = $this->reorderWithinAndSegments($methods);
+            $newMethods = $this->reorderWithinSubjectSegments($methods);
 
             if ($newMethods !== $methods) {
                 $root = $this->getExpectChainRoot($methodCall);
@@ -130,8 +130,13 @@ CODE_SAMPLE
                     $firstArg = $this->getExpectArgument($methodCall);
                     $secondArg = $this->getExpectArgument($nextMethodCall);
                     if ($firstArg instanceof Expr && $secondArg instanceof Expr && $this->nodeComparator->areNodesEqual($firstArg, $secondArg)) {
-                        $firstPartition = $this->partitionTypeAndNonType($this->collectChainMethods($methodCall));
-                        $secondPartition = $this->partitionTypeAndNonType($this->collectChainMethods($nextMethodCall));
+                        $nextMethods = $this->collectChainMethods($nextMethodCall);
+                        if (array_any([...$methods, ...$nextMethods], fn (array $method): bool => $this->resolveMethodName($method) === 'json')) {
+                            continue;
+                        }
+
+                        $firstPartition = $this->partitionTypeAndNonType($methods);
+                        $secondPartition = $this->partitionTypeAndNonType($nextMethods);
 
                         $firstHasOnlyNonType = $firstPartition['type'] === [] && $firstPartition['non_type'] !== [];
                         $secondHasType = $secondPartition['type'] !== [];
@@ -264,7 +269,7 @@ CODE_SAMPLE
         return in_array(
             $name,
             [
-                'and', 'dd', 'ddUnless', 'ddWhen', 'each', 'json',
+                'and', 'dd', 'ddUnless', 'ddWhen', 'each',
                 'match', 'not', 'ray', 'sequence', 'unless', 'when',
             ],
             true
@@ -275,7 +280,7 @@ CODE_SAMPLE
      * @param  array<array{name: Expr|Identifier|string, args: array<Arg|VariadicPlaceholder|ArgPlaceholder>}>  $methods
      * @return array<array{name: Expr|Identifier|string, args: array<Arg|VariadicPlaceholder|ArgPlaceholder>}>
      */
-    private function reorderWithinAndSegments(array $methods): array
+    private function reorderWithinSubjectSegments(array $methods): array
     {
         $result = [];
         /** @var array<array{name: Expr|Identifier|string, args: array<Arg|VariadicPlaceholder|ArgPlaceholder>}> $segment */
@@ -375,7 +380,7 @@ CODE_SAMPLE
         };
 
         foreach ($methods as $m) {
-            if ($this->resolveMethodName($m) === 'and') {
+            if (in_array($this->resolveMethodName($m), ['and', 'json'], true)) {
                 if ($segment !== []) {
                     $flushSegment();
                 }
