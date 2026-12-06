@@ -113,7 +113,7 @@ CODE_SAMPLE
             return false;
         }
 
-        if (count($node->args) < 2) {
+        if (count($node->args) !== 2) {
             return false;
         }
 
