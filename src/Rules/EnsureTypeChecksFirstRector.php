@@ -104,6 +104,7 @@ CODE_SAMPLE
             if (! $this->isExpectChain($methodCall)) {
                 continue;
             }
+
             if ($this->hasUnsafeChainOperation($methodCall)) {
                 continue;
             }
@@ -112,6 +113,7 @@ CODE_SAMPLE
             if ($methods === []) {
                 continue;
             }
+
             if (! $this->hasOnlySafeMatchersAndArguments($methods)) {
                 continue;
             }
