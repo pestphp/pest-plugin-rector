@@ -17,6 +17,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Scalar\String_;
 
 final class UseToBeJsonRector extends AbstractRector
 {
@@ -98,12 +99,16 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($jsonDecodeCall->args) < 1) {
+        if (count($jsonDecodeCall->args) !== 1) {
             return null;
         }
 
         $stringArg = $jsonDecodeCall->args[0];
-        if (! $stringArg instanceof Arg) {
+        if (! $stringArg instanceof Arg || ! $stringArg->value instanceof String_) {
+            return null;
+        }
+
+        if (json_decode($stringArg->value->value) === null || json_last_error() !== JSON_ERROR_NONE) {
             return null;
         }
 

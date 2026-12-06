@@ -12,6 +12,7 @@ use Pest\Rector\ValueObject\PestSemanticIssue;
 use Pest\Rector\ValueObject\RuleDefinition;
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\UnaryMinus;
 use PhpParser\Node\Identifier;
@@ -66,7 +67,8 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! PestChainAnalyzer::isPestTestChain($node)) {
+        $root = PestChainAnalyzer::getRootFuncCall($node);
+        if (! $root instanceof FuncCall || ! $this->isNames($root, ['it', 'test', 'todo'])) {
             return null;
         }
 
