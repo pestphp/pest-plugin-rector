@@ -309,16 +309,14 @@ CODE_SAMPLE
     private function hasUnsafeChainOperation(MethodCall $methodCall): bool
     {
         $unsafeOperations = ['and', 'dd', 'ddUnless', 'ddWhen', 'each', 'json', 'match', 'ray', 'sequence', 'unless', 'when'];
-        /** @var Expr $current */
-        $current = $methodCall;
+        if ($this->hasUnsafeMatcherName($methodCall, $unsafeOperations)) {
+            return true;
+        }
+
+        $current = $methodCall->var;
 
         while ($current instanceof MethodCall) {
-            $name = $this->resolveMethodName([
-                'name' => $current->name,
-                'args' => $current->args,
-            ]);
-
-            if ($name === null || in_array($name, $unsafeOperations, true)) {
+            if ($this->hasUnsafeMatcherName($current, $unsafeOperations)) {
                 return true;
             }
 
@@ -326,6 +324,19 @@ CODE_SAMPLE
         }
 
         return false;
+    }
+
+    /**
+     * @param  list<string>  $unsafeOperations
+     */
+    private function hasUnsafeMatcherName(MethodCall $methodCall, array $unsafeOperations): bool
+    {
+        $name = $this->resolveMethodName([
+            'name' => $methodCall->name,
+            'args' => $methodCall->args,
+        ]);
+
+        return $name === null || in_array($name, $unsafeOperations, true);
     }
 
     /**
