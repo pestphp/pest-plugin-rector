@@ -13,6 +13,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\Expression;
 
 final class UseToBeIpAddressRector extends AbstractRector
 {
@@ -43,16 +44,32 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class];
+        return [Expression::class];
     }
 
     /**
-     * @param  MethodCall  $node
+     * @param  Expression  $node
      */
     public function refactor(Node $node): ?Node
     {
+        if (! $node->expr instanceof MethodCall) {
+            return null;
+        }
+
+        $replacement = $this->refactorMatcher($node->expr);
+        if (! $replacement instanceof MethodCall) {
+            return null;
+        }
+
+        $node->expr = $replacement;
+
+        return $node;
+    }
+
+    private function refactorMatcher(MethodCall $node): ?MethodCall
+    {
         $extracted = $this->extractFunctionFromExpect($node, ['filter_var'], ['toBeFalse']);
-        if ($extracted === null || $node->args !== []) {
+        if ($extracted === null || $node->args !== [] || count($extracted['expectCall']->args) !== 1) {
             return null;
         }
 
@@ -62,7 +79,7 @@ CODE_SAMPLE
         }
 
         $funcCall = $extracted['funcCall'];
-        if (count($funcCall->args) !== 2) {
+        if (! $this->isName($funcCall, 'filter_var') || count($funcCall->args) !== 2) {
             return null;
         }
 
