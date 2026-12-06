@@ -5,9 +5,9 @@
  * @var string $string
  * @var string $text
  */
-expect(strlen($string))->toBe(10);
+expect(mb_strlen($string))->toBe(10);
 expect(mb_strlen($text))->toBe(5);
-expect(strlen($password))->toEqual(8);
+expect(mb_strlen($password))->toEqual(8);
 
 ?>
 -----
