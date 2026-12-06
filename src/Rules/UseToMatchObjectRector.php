@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayItem;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
@@ -91,7 +92,7 @@ CODE_SAMPLE
             }
 
             $firstSubject = $this->getExpectArgument($firstExpect);
-            if (! $firstSubject instanceof Expr) {
+            if (! $firstSubject instanceof Variable || ! is_string($firstSubject->name)) {
                 $newStmts[] = $stmt;
                 $i++;
 
