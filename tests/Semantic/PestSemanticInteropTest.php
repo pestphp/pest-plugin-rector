@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Pest\PHPStan\Rules\DisallowedCallInDescribeRule;
 use Pest\Rector\Interop\PestDiagnosticResolver;
 use Pest\Rector\Interop\SemanticIssueMapper;
 use Pest\Rector\Registry\PestSemanticIssues;
@@ -13,6 +14,10 @@ use Pest\Rector\ValueObject\PestSemanticFixability;
 use Pest\Rector\ValueObject\PestSemanticIssue;
 use Pest\Rector\ValueObject\PestSemanticSafetyLevel;
 use Pest\Rector\ValueObject\PestSemanticSeverity;
+use PhpParser\Node\Expr\FuncCall;
+use PhpParser\Node\Stmt\Expression;
+use PhpParser\ParserFactory;
+use PHPStan\Analyser\Scope;
 
 it('exposes canonical metadata for invalid repeat values', function (): void {
     $issue = PestSemanticIssues::invalidRepeatValue();
@@ -70,8 +75,10 @@ it('resolves machine-readable diagnostics to canonical semantic issues', functio
         'pest.repeatInvalidValue',
         PestSemanticIssues::BEFORE_ALL_IN_DESCRIBE,
         'pest.beforeAllInDescribe',
+        'pest.lifecycle.beforeAllDisallowed',
         PestSemanticIssues::AFTER_ALL_IN_DESCRIBE,
         'pest.afterAllInDescribe',
+        'pest.lifecycle.afterAllDisallowed',
         PestSemanticIssues::EMPTY_TEST_CLOSURE,
         'pest.emptyTestClosure',
         PestSemanticIssues::REDUNDANT_EXPECTATION,
@@ -80,6 +87,48 @@ it('resolves machine-readable diagnostics to canonical semantic issues', functio
         'pest.impossibleExpectation',
     ]);
 });
+
+it('maps a lifecycle diagnostic emitted by PHPStan to the hook fix', function (string $hook, string $diagnosticIdentifier, string $issueIdentifier): void {
+    $parser = new ParserFactory()->createForNewestSupportedVersion();
+    $statements = $parser->parse(sprintf("<?php describe('hooks', function (): void { %s(fn () => null); });", $hook));
+    $statement = $statements[0] ?? null;
+
+    expect($statement)->toBeInstanceOf(Expression::class);
+    expect($statement->expr)->toBeInstanceOf(FuncCall::class);
+
+    $errors = new DisallowedCallInDescribeRule()->processNode($statement->expr, $this->createStub(Scope::class));
+
+    expect($errors)->toHaveCount(1);
+
+    $reportedIdentifier = $errors[0]->getIdentifier();
+
+    expect($reportedIdentifier)->toBe($diagnosticIdentifier);
+    expect(new PestDiagnosticResolver()->canonicalize($reportedIdentifier))->toBe($issueIdentifier);
+
+    $candidates = new SemanticIssueMapper()->resolveCandidatesForDiagnostic($reportedIdentifier);
+
+    expect($candidates)->toHaveCount(1);
+    expect($candidates[0]->issue->identifier)->toBe($issueIdentifier);
+    expect($candidates[0]->rectorClass)->toBe(ConvertBeforeAllInDescribeRector::class);
+    expect($candidates[0]->matchedDiagnosticIdentifier)->toBe($reportedIdentifier);
+})->with([
+    'beforeAll' => ['beforeAll', 'pest.lifecycle.beforeAllDisallowed', PestSemanticIssues::BEFORE_ALL_IN_DESCRIBE],
+    'afterAll' => ['afterAll', 'pest.lifecycle.afterAllDisallowed', PestSemanticIssues::AFTER_ALL_IN_DESCRIBE],
+]);
+
+it('keeps existing lifecycle identifiers mapped to the hook fix', function (string $diagnosticIdentifier, string $issueIdentifier): void {
+    $candidates = new SemanticIssueMapper()->resolveCandidatesForDiagnostic($diagnosticIdentifier);
+
+    expect($candidates)->toHaveCount(1);
+    expect($candidates[0]->issue->identifier)->toBe($issueIdentifier);
+    expect($candidates[0]->rectorClass)->toBe(ConvertBeforeAllInDescribeRector::class);
+    expect($candidates[0]->matchedDiagnosticIdentifier)->toBe($diagnosticIdentifier);
+})->with([
+    'canonical beforeAll' => [PestSemanticIssues::BEFORE_ALL_IN_DESCRIBE, PestSemanticIssues::BEFORE_ALL_IN_DESCRIBE],
+    'legacy beforeAll' => ['pest.beforeAllInDescribe', PestSemanticIssues::BEFORE_ALL_IN_DESCRIBE],
+    'canonical afterAll' => [PestSemanticIssues::AFTER_ALL_IN_DESCRIBE, PestSemanticIssues::AFTER_ALL_IN_DESCRIBE],
+    'legacy afterAll' => ['pest.afterAllInDescribe', PestSemanticIssues::AFTER_ALL_IN_DESCRIBE],
+]);
 
 it('maps diagnostics to semantic fix candidates', function (): void {
     $mapper = new SemanticIssueMapper();
