@@ -11,10 +11,12 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArgPlaceholder;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\VariadicPlaceholder;
@@ -99,7 +101,7 @@ CODE_SAMPLE
             }
 
             $methodCall = $stmt->expr;
-            if (! $this->isExpectChain($methodCall)) {
+            if (! $this->isExpectChain($methodCall) || $this->hasUnsafeChainOperation($methodCall)) {
                 continue;
             }
 
@@ -297,7 +299,33 @@ CODE_SAMPLE
     {
         return $expression instanceof Variable
             || $expression instanceof Scalar
-            || $expression instanceof ConstFetch;
+            || $expression instanceof ConstFetch
+            || ($expression instanceof ClassConstFetch
+                && $expression->class instanceof Name
+                && $expression->name instanceof Identifier
+                && mb_strtolower($expression->name->toString()) === 'class');
+    }
+
+    private function hasUnsafeChainOperation(MethodCall $methodCall): bool
+    {
+        $unsafeOperations = ['and', 'dd', 'ddUnless', 'ddWhen', 'each', 'json', 'match', 'ray', 'sequence', 'unless', 'when'];
+        /** @var Expr $current */
+        $current = $methodCall;
+
+        while ($current instanceof MethodCall) {
+            $name = $this->resolveMethodName([
+                'name' => $current->name,
+                'args' => $current->args,
+            ]);
+
+            if ($name === null || in_array($name, $unsafeOperations, true)) {
+                return true;
+            }
+
+            $current = $current->var;
+        }
+
+        return false;
     }
 
     /**
