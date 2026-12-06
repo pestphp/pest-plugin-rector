@@ -17,6 +17,8 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Enum\NodeGroup;
 
@@ -30,8 +32,8 @@ final class UseToMatchArrayRector extends AbstractRector
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-expect($array['name'])->toBe('Nuno');
-expect($array['email'])->toBe('nuno@example.com');
+expect($array['name'])->toEqual('Nuno');
+expect($array['email'])->toEqual('nuno@example.com');
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
@@ -241,10 +243,6 @@ CODE_SAMPLE
 
     private function getAssertionMethod(MethodCall $methodCall): ?string
     {
-        if ($this->isName($methodCall->name, 'toBe')) {
-            return 'toBe';
-        }
-
         if ($this->isName($methodCall->name, 'toEqual')) {
             return 'toEqual';
         }
@@ -257,6 +255,17 @@ CODE_SAMPLE
      */
     private function allValidExpectations(array $expectations): bool
     {
-        return array_all($expectations, fn (array $expectation): bool => $expectation['key'] !== null && $expectation['value'] !== null);
+        $seen = [];
+
+        foreach ($expectations as $expectation) {
+            $key = $expectation['key'];
+            if ((! $key instanceof Int_ && ! $key instanceof String_) || $expectation['value'] === null || isset($seen[$key->value])) {
+                return false;
+            }
+
+            $seen[$key->value] = true;
+        }
+
+        return true;
     }
 }
