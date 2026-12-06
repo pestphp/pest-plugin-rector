@@ -16,25 +16,18 @@ use PhpParser\Node\Name;
 
 final class UseToHaveLengthRector extends AbstractRector
 {
-    /**
-     * @var array<string>
-     */
-    private const array LENGTH_FUNCTIONS = ['strlen', 'mb_strlen'];
-
     // @codeCoverageIgnoreStart
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
-            'Converts strlen()/mb_strlen() comparisons to toHaveLength() matcher',
+            'Converts mb_strlen() comparisons without an explicit encoding to the toHaveLength() matcher',
             [
                 new CodeSample(
                     <<<'CODE_SAMPLE'
-expect(strlen($string))->toBe(10);
 expect(mb_strlen($text))->toBe(5);
 CODE_SAMPLE
                     ,
                     <<<'CODE_SAMPLE'
-expect($string)->toHaveLength(10);
 expect($text)->toHaveLength(5);
 CODE_SAMPLE
                 ),
@@ -103,17 +96,16 @@ CODE_SAMPLE
             return null;
         }
 
-        $funcName = $funcCall->name->toString();
-        if (! in_array($funcName, self::LENGTH_FUNCTIONS, true)) {
+        if ($funcCall->name->toString() !== 'mb_strlen') {
             return null;
         }
 
-        if (count($funcCall->args) < 1) {
+        if (count($funcCall->args) !== 1) {
             return null;
         }
 
         $stringArg = $funcCall->args[0];
-        if (! $stringArg instanceof Arg) {
+        if (! $stringArg instanceof Arg || $stringArg->unpack || $stringArg->name instanceof Identifier) {
             return null;
         }
 
