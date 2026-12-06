@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use Pest\Rector\Rules\ChainExpectCallsRector;
 use Pest\Rector\Rules\ConvertAssertToExpectRector;
-use Pest\Rector\Rules\ConvertBeforeAllInDescribeRector;
 use Pest\Rector\Rules\ConvertExpectExceptionToThrowRector;
 use Pest\Rector\Rules\EnsureTypeChecksFirstRector;
 use Pest\Rector\Rules\FixInvalidRepeatValueRector;
@@ -88,7 +87,6 @@ return static function (RectorConfig $rectorConfig): void {
 
     // Iteration
     $rectorConfig->rule(UseEachModifierRector::class);
-    $rectorConfig->rule(ConvertBeforeAllInDescribeRector::class);
 
     // Test cleanup
     $rectorConfig->rule(RemoveOnlyRector::class);

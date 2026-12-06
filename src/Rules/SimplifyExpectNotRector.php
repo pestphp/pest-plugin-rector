@@ -14,6 +14,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\Expression;
 
 final class SimplifyExpectNotRector extends AbstractRector
 {
@@ -60,19 +61,20 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class];
+        return [Expression::class];
     }
 
     /**
-     * @param  MethodCall  $node
+     * @param  Expression  $node
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $this->isExpectChain($node)) {
+        $matcher = $node->expr;
+        if (! $matcher instanceof MethodCall || ! $this->isExpectChain($matcher)) {
             return null;
         }
 
-        $expectCall = $this->getExpectFuncCall($node);
+        $expectCall = $this->getExpectFuncCall($matcher);
         if (! $expectCall instanceof FuncCall) {
             return null;
         }
@@ -82,7 +84,7 @@ CODE_SAMPLE
         }
 
         $arg = $expectCall->args[0];
-        if (! $arg instanceof Arg) {
+        if (! $arg instanceof Arg || $arg->unpack) {
             return null;
         }
 
@@ -90,11 +92,11 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isCalledDirectlyOnExpect($node, $expectCall)) {
+        if (! $this->isCalledDirectlyOnExpect($matcher, $expectCall)) {
             return null;
         }
 
-        $finalMethodName = $this->getFinalMethodName($node);
+        $finalMethodName = $this->getFinalMethodName($matcher);
         if ($finalMethodName === null) {
             return null;
         }
@@ -104,17 +106,21 @@ CODE_SAMPLE
                 return null;
             }
 
-            $expectCall->args[0] = $this->nodeFactory->createArg($arg->value->expr);
+            $arg->value = $arg->value->expr;
 
-            $this->flipFinalMatcher($node, self::FLIPPABLE_MATCHERS[$finalMethodName]);
+            $this->flipFinalMatcher($matcher, self::FLIPPABLE_MATCHERS[$finalMethodName]);
 
             return $node;
         }
 
         if (in_array($finalMethodName, self::NEGATABLE_MATCHERS, true)) {
-            $expectCall->args[0] = $this->nodeFactory->createArg($arg->value->expr);
+            if (! $this->getType($arg->value->expr)->isObject()->no()) {
+                return null;
+            }
 
-            $this->toggleNotModifier($node);
+            $arg->value = $arg->value->expr;
+
+            $this->toggleNotModifier($matcher);
 
             return $node;
         }
