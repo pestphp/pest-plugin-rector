@@ -12,6 +12,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\Expression;
 
 final class UseToBeHexadecimalRector extends AbstractRector
 {
@@ -44,13 +45,29 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class];
+        return [Expression::class];
     }
 
     /**
-     * @param  MethodCall  $node
+     * @param  Expression  $node
      */
     public function refactor(Node $node): ?Node
+    {
+        if (! $node->expr instanceof MethodCall) {
+            return null;
+        }
+
+        $replacement = $this->refactorMatcher($node->expr);
+        if (! $replacement instanceof MethodCall) {
+            return null;
+        }
+
+        $node->expr = $replacement;
+
+        return $node;
+    }
+
+    private function refactorMatcher(MethodCall $node): ?MethodCall
     {
         $extracted = $this->extractFunctionFromExpect($node, [self::FUNCTION_NAME]);
         if ($extracted === null) {
@@ -60,6 +77,11 @@ CODE_SAMPLE
         $expectCall = $extracted['expectCall'];
         $funcCall = $extracted['funcCall'];
         if (count($expectCall->args) !== 1 || $node->args !== [] || count($funcCall->args) !== 1 || ! $this->isName($funcCall, self::FUNCTION_NAME)) {
+            return null;
+        }
+
+        $expectArgument = $expectCall->args[0];
+        if (! $expectArgument instanceof Arg || $expectArgument->name instanceof Identifier || $expectArgument->unpack) {
             return null;
         }
 
