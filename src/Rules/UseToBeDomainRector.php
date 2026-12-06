@@ -17,8 +17,8 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Expression;
 
 final class UseToBeDomainRector extends AbstractRector
 {
