@@ -242,7 +242,7 @@ CODE_SAMPLE
 
         $value = $arg->value;
 
-        if (! $value instanceof Int_ && ! $value instanceof Float_ && ! $value instanceof String_ && ! ($value instanceof ConstFetch && $this->isNames($value, ['true', 'false', 'null']))) {
+        if (! $value instanceof Int_ && ! $value instanceof Float_ && ! $value instanceof String_ && (! $value instanceof ConstFetch || ! $this->isNames($value, ['true', 'false', 'null']))) {
             return null;
         }
 
