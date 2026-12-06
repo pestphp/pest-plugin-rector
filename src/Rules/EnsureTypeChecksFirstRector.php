@@ -101,12 +101,18 @@ CODE_SAMPLE
             }
 
             $methodCall = $stmt->expr;
-            if (! $this->isExpectChain($methodCall) || $this->hasUnsafeChainOperation($methodCall)) {
+            if (! $this->isExpectChain($methodCall)) {
+                continue;
+            }
+            if ($this->hasUnsafeChainOperation($methodCall)) {
                 continue;
             }
 
             $methods = $this->collectChainMethods($methodCall);
-            if ($methods === [] || ! $this->hasOnlySafeMatchersAndArguments($methods)) {
+            if ($methods === []) {
+                continue;
+            }
+            if (! $this->hasOnlySafeMatchersAndArguments($methods)) {
                 continue;
             }
 
