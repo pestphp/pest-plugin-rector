@@ -14,7 +14,9 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayItem;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Enum\NodeGroup;
 
@@ -90,7 +92,7 @@ CODE_SAMPLE
             }
 
             $firstSubject = $this->getExpectArgument($firstExpect);
-            if (! $firstSubject instanceof Expr) {
+            if (! $firstSubject instanceof Variable || ! is_string($firstSubject->name)) {
                 $newStmts[] = $stmt;
                 $i++;
 
@@ -106,6 +108,7 @@ CODE_SAMPLE
             }
 
             $properties = [$firstProperty];
+            $propertyNames = [$firstProperty['key']->value => true];
             $j = $i + 1;
 
             while ($j < count($stmts)) {
@@ -129,6 +132,12 @@ CODE_SAMPLE
                     break;
                 }
 
+                $name = $nextProperty['key']->value;
+                if (isset($propertyNames[$name])) {
+                    break;
+                }
+
+                $propertyNames[$name] = true;
                 $properties[] = $nextProperty;
                 $j++;
             }
@@ -173,7 +182,7 @@ CODE_SAMPLE
     }
 
     /**
-     * @return array{key: Expr, value: Expr}|null
+     * @return array{key: String_, value: Expr}|null
      */
     private function extractPropertyWithValue(MethodCall $methodCall): ?array
     {
@@ -193,6 +202,19 @@ CODE_SAMPLE
         $valueArg = $methodCall->args[1];
 
         if (! $keyArg instanceof Arg || ! $valueArg instanceof Arg) {
+            return null;
+        }
+
+        if ($keyArg->name instanceof Identifier || $keyArg->unpack || $valueArg->name instanceof Identifier || $valueArg->unpack) {
+            return null;
+        }
+
+        if (! $keyArg->value instanceof String_) {
+            return null;
+        }
+
+        $propertyName = $keyArg->value->value;
+        if ((string) (int) $propertyName === $propertyName) {
             return null;
         }
 
