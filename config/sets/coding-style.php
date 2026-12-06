@@ -27,9 +27,11 @@ use Pest\Rector\Rules\UseSequenceMatcherRector;
 use Pest\Rector\Rules\UseStrictEqualityMatchersRector;
 use Pest\Rector\Rules\UseToBeAlphaNumericRector;
 use Pest\Rector\Rules\UseToBeAlphaRector;
+use Pest\Rector\Rules\UseToBeBase64Rector;
 use Pest\Rector\Rules\UseToBeBetweenRector;
 use Pest\Rector\Rules\UseToBeDigitsRector;
 use Pest\Rector\Rules\UseToBeDirectoryRector;
+use Pest\Rector\Rules\UseToBeDomainRector;
 use Pest\Rector\Rules\UseToBeEmptyRector;
 use Pest\Rector\Rules\UseToBeFileRector;
 use Pest\Rector\Rules\UseToBeHexadecimalRector;
@@ -46,7 +48,6 @@ use Pest\Rector\Rules\UseToContainEqualRector;
 use Pest\Rector\Rules\UseToContainOnlyInstancesOfRector;
 use Pest\Rector\Rules\UseToContainRector;
 use Pest\Rector\Rules\UseToEndWithRector;
-use Pest\Rector\Rules\UseToEqualCanonicalizingRector;
 use Pest\Rector\Rules\UseToEqualWithDeltaRector;
 use Pest\Rector\Rules\UseToHaveCountRector;
 use Pest\Rector\Rules\UseToHaveKeyRector;
@@ -116,7 +117,6 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToBeBetweenRector::class);
     $rectorConfig->rule(UseToBeInRector::class);
     $rectorConfig->rule(UseToBeEmptyRector::class);
-    $rectorConfig->rule(UseToEqualCanonicalizingRector::class);
     $rectorConfig->rule(UseToEqualWithDeltaRector::class);
 
     // Array matchers
@@ -136,7 +136,9 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToHaveLengthRector::class);
     $rectorConfig->rule(UseToMatchRector::class);
     $rectorConfig->rule(UseToBeJsonRector::class);
+    $rectorConfig->rule(UseToBeBase64Rector::class);
     $rectorConfig->rule(UseToBeUrlRector::class);
+    $rectorConfig->rule(UseToBeDomainRector::class);
     $rectorConfig->rule(UseToBeUuidRector::class);
     $rectorConfig->rule(UseToBeUppercaseRector::class);
     $rectorConfig->rule(UseToBeLowercaseRector::class);
