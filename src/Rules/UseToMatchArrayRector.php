@@ -13,9 +13,12 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\ArrayItem;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Scalar\Float_;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
@@ -86,6 +89,13 @@ CODE_SAMPLE
 
             $firstArray = $this->getArrayFromExpect($firstExpect);
             if (! $firstArray instanceof Node) {
+                $newStmts[] = $stmt;
+                $i++;
+
+                continue;
+            }
+
+            if (! $firstArray instanceof Variable || ! is_string($firstArray->name)) {
                 $newStmts[] = $stmt;
                 $i++;
 
@@ -226,20 +236,35 @@ CODE_SAMPLE
         }
 
         $arg = $methodCall->args[0];
-        if (! $arg instanceof Arg) {
+        if (! $arg instanceof Arg || $arg->name instanceof Identifier || $arg->unpack) {
             return null;
         }
 
-        return $arg->value;
+        $value = $arg->value;
+
+        if (! $value instanceof Int_ && ! $value instanceof Float_ && ! $value instanceof String_ && (! $value instanceof ConstFetch || ! $this->isNames($value, ['true', 'false', 'null']))) {
+            return null;
+        }
+
+        return $value;
     }
 
     private function getAssertionMethod(MethodCall $methodCall): ?string
     {
-        if ($this->isName($methodCall->name, 'toEqual')) {
-            return 'toEqual';
+        if (! $this->isName($methodCall->name, 'toEqual') || ! $methodCall->var instanceof FuncCall || ! $this->isName($methodCall->var, 'expect') || count($methodCall->var->args) !== 1) {
+            return null;
         }
 
-        return null;
+        $arg = $methodCall->var->args[0];
+        if (! $arg instanceof Arg || $arg->name instanceof Identifier || $arg->unpack || ! $arg->value instanceof ArrayDimFetch || ! $arg->value->dim instanceof Expr) {
+            return null;
+        }
+
+        if (! $this->getType($arg->value->var)->hasOffsetValueType($this->getType($arg->value->dim))->yes()) {
+            return null;
+        }
+
+        return 'toEqual';
     }
 
     /**
