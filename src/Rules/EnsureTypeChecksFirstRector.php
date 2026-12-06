@@ -11,8 +11,13 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArgPlaceholder;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
+use PhpParser\Node\Scalar;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\VariadicPlaceholder;
 use Rector\PhpParser\Enum\NodeGroup;
@@ -100,8 +105,16 @@ CODE_SAMPLE
                 continue;
             }
 
+            if ($this->hasUnsafeChainOperation($methodCall)) {
+                continue;
+            }
+
             $methods = $this->collectChainMethods($methodCall);
             if ($methods === []) {
+                continue;
+            }
+
+            if (! $this->hasOnlySafeMatchersAndArguments($methods)) {
                 continue;
             }
 
@@ -129,9 +142,13 @@ CODE_SAMPLE
                 if ($this->isExpectChain($nextMethodCall) && ! $this->hasNotModifier($nextMethodCall)) {
                     $firstArg = $this->getExpectArgument($methodCall);
                     $secondArg = $this->getExpectArgument($nextMethodCall);
-                    if ($firstArg instanceof Expr && $secondArg instanceof Expr && $this->nodeComparator->areNodesEqual($firstArg, $secondArg)) {
+                    if ($firstArg instanceof Expr && $secondArg instanceof Expr
+                        && $this->isSafeExpression($firstArg)
+                        && $this->isSafeExpression($secondArg)
+                        && $this->nodeComparator->areNodesEqual($firstArg, $secondArg)
+                    ) {
                         $nextMethods = $this->collectChainMethods($nextMethodCall);
-                        if (array_any([...$methods, ...$nextMethods], fn (array $method): bool => $this->resolveMethodName($method) === 'json')) {
+                        if (! $this->hasOnlySafeMatchersAndArguments($nextMethods)) {
                             continue;
                         }
 
@@ -253,27 +270,81 @@ CODE_SAMPLE
      */
     private function isSafeNonTypeMatcher(string $name): bool
     {
-        if (
-            str_starts_with($name, 'toBe')
-            || str_starts_with($name, 'toContain')
-            || str_starts_with($name, 'toEndWith')
-            || str_starts_with($name, 'toEqual')
-            || str_starts_with($name, 'toHave')
-            || str_starts_with($name, 'toMatch')
-            || str_starts_with($name, 'toStartWith')
-            || str_starts_with($name, 'toThrow')
-        ) {
-            return true;
-        }
-
         return in_array(
             $name,
             [
-                'and', 'dd', 'ddUnless', 'ddWhen', 'each',
-                'match', 'not', 'ray', 'sequence', 'unless', 'when',
+                'toBe', 'toContain', 'toContainOnlyInstancesOf', 'toEndWith',
+                'toEqual', 'toHaveCount', 'toHaveKey', 'toHaveKeys', 'toMatch',
+                'toMatchArray', 'toMatchObject', 'toStartWith', 'toThrow', 'not',
             ],
             true
         );
+    }
+
+    /**
+     * @param  array<array{name: Expr|Identifier|string, args: array<Arg|VariadicPlaceholder|ArgPlaceholder>}>  $methods
+     */
+    private function hasOnlySafeMatchersAndArguments(array $methods): bool
+    {
+        foreach ($methods as $method) {
+            $name = $this->resolveMethodName($method);
+
+            if ($name === null || (! $this->isTypeMatcherName($name) && ! $this->isSafeNonTypeMatcher($name))) {
+                return false;
+            }
+
+            foreach ($method['args'] as $argument) {
+                if (! $argument instanceof Arg || ! $this->isSafeExpression($argument->value)) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private function isSafeExpression(Expr $expression): bool
+    {
+        return $expression instanceof Variable
+            || $expression instanceof Scalar
+            || $expression instanceof ConstFetch
+            || ($expression instanceof ClassConstFetch
+                && $expression->class instanceof Name
+                && $expression->name instanceof Identifier
+                && mb_strtolower($expression->name->toString()) === 'class');
+    }
+
+    private function hasUnsafeChainOperation(MethodCall $methodCall): bool
+    {
+        $unsafeOperations = ['and', 'dd', 'ddUnless', 'ddWhen', 'each', 'json', 'match', 'ray', 'sequence', 'unless', 'when'];
+        if ($this->hasUnsafeMatcherName($methodCall, $unsafeOperations)) {
+            return true;
+        }
+
+        $current = $methodCall->var;
+
+        while ($current instanceof MethodCall) {
+            if ($this->hasUnsafeMatcherName($current, $unsafeOperations)) {
+                return true;
+            }
+
+            $current = $current->var;
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<string>  $unsafeOperations
+     */
+    private function hasUnsafeMatcherName(MethodCall $methodCall, array $unsafeOperations): bool
+    {
+        $name = $this->resolveMethodName([
+            'name' => $methodCall->name,
+            'args' => $methodCall->args,
+        ]);
+
+        return $name === null || in_array($name, $unsafeOperations, true);
     }
 
     /**

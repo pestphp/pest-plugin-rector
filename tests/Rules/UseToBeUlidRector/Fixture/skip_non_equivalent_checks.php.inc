@@ -14,6 +14,7 @@ expect(preg_match(pattern: '/^[0-9A-HJKMNP-TV-Z]{26}$/', subject: $subject))->to
 expect(preg_match(...$arguments))->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBeTrue();
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(1, 'custom message');
+expect(preg_match('/[/', $subject))->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(2);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject), 'description')->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(expected: 1);
@@ -37,6 +38,7 @@ expect(preg_match(pattern: '/^[0-9A-HJKMNP-TV-Z]{26}$/', subject: $subject))->to
 expect(preg_match(...$arguments))->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBeTrue();
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(1, 'custom message');
+expect(preg_match('/[/', $subject))->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(2);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject), 'description')->toBe(1);
 expect(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/', $subject))->toBe(expected: 1);

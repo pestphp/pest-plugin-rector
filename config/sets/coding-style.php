@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Pest\Rector\Rules\ChainExpectCallsRector;
 use Pest\Rector\Rules\ConvertAssertToExpectRector;
 use Pest\Rector\Rules\ConvertExpectExceptionToThrowRector;
-use Pest\Rector\Rules\EnsureTypeChecksFirstRector;
 use Pest\Rector\Rules\FixInvalidRepeatValueRector;
 use Pest\Rector\Rules\Pest2ToPest3\TapToDeferRector;
 use Pest\Rector\Rules\Pest2ToPest3\ToHaveMethodOnClassRector;
@@ -175,6 +174,5 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(ConvertExpectExceptionToThrowRector::class);
 
     // Expectation chaining (runs last, so the matchers introduced above can be chained)
-    $rectorConfig->rule(ChainExpectCallsRector::class);      // Merges separate expect() calls
-    $rectorConfig->rule(EnsureTypeChecksFirstRector::class); // Reorders type checks within chains
+    $rectorConfig->rule(ChainExpectCallsRector::class); // Merges separate expect() calls
 };
