@@ -142,6 +142,7 @@ return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rule(UseToMatchRector::class);
     $rectorConfig->rule(UseToBeJsonRector::class);
     $rectorConfig->rule(UseToBeBase64Rector::class);
+    $rectorConfig->rule(UseToBeHexadecimalRector::class);
     $rectorConfig->rule(UseToBeUrlRector::class);
     $rectorConfig->rule(UseToBeDomainRector::class);
     $rectorConfig->rule(UseToBeEmailRector::class);
@@ -161,7 +162,6 @@ return static function (RectorConfig $rectorConfig): void {
     // extensions. SimplifyFilesystemMatchersRector covers the cases where the
     // file/directory kind is known (is_file() && is_readable(), etc.).
     $rectorConfig->rule(UseToBeFileRector::class);
-    $rectorConfig->rule(UseToBeHexadecimalRector::class);
     $rectorConfig->rule(UseToBeDirectoryRector::class);
     $rectorConfig->rule(SimplifyFilesystemMatchersRector::class);
 
