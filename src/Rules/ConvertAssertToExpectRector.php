@@ -200,6 +200,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if (array_any($node->args, static fn (Node $arg): bool => ! $arg instanceof Arg || $arg->name instanceof Identifier || $arg->unpack)) {
+            return null;
+        }
+
         $assertionName = $node->name->name;
 
         if (isset(self::SINGLE_ARG_ASSERTIONS[$assertionName])) {
@@ -226,7 +230,7 @@ CODE_SAMPLE
     {
         $config = self::SINGLE_ARG_ASSERTIONS[$assertionName];
 
-        if (count($node->args) < 1) {
+        if (count($node->args) !== 1) {
             return null;
         }
 
@@ -244,7 +248,7 @@ CODE_SAMPLE
     {
         $config = self::TWO_ARG_ASSERTIONS[$assertionName];
 
-        if (count($node->args) < 2) {
+        if (count($node->args) !== 2) {
             return null;
         }
 
@@ -265,7 +269,7 @@ CODE_SAMPLE
     {
         $config = self::THREE_ARG_ASSERTIONS[$assertionName];
 
-        if (count($node->args) < 3) {
+        if (count($node->args) !== 3) {
             return null;
         }
 
