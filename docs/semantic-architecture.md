@@ -81,3 +81,7 @@ The package is ready to consume diagnostics from external tools through canonica
 - issue-to-fix mapping is explicit and test-covered
 
 This makes it possible to share diagnostics across Rector Pest, the Pest PHPStan plugin, editor tooling, and future ecosystem packages without duplicating transformation logic.
+
+## Assertion Reordering
+
+`EnsureTypeChecksFirstRector` is opt-in because changing assertion order can change evaluation and failure order. It is intentionally omitted from the default coding-style set; see [the rule guidance](ensure-type-checks-first.md) before enabling it.
