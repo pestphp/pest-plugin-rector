@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Pest\Rector\Rules;
 
 use Pest\Rector\AbstractRector;
-use Pest\Rector\Analyzer\PestChainAnalyzer;
 use Pest\Rector\ValueObject\CodeSample\CodeSample;
 use Pest\Rector\ValueObject\RuleDefinition;
 use PhpParser\Node;
@@ -82,8 +81,16 @@ CODE_SAMPLE
 
     private function isPestTestChain(MethodCall $methodCall): bool
     {
-        $root = PestChainAnalyzer::getRootFuncCall($methodCall);
+        $current = $methodCall->var;
 
-        return $root instanceof FuncCall && $this->isNames($root, self::PEST_TEST_FUNCTIONS);
+        while ($current instanceof MethodCall) {
+            $current = $current->var;
+        }
+
+        if (! $current instanceof FuncCall || ! $this->isNames($current, self::PEST_TEST_FUNCTIONS)) {
+            return false;
+        }
+
+        return $current->args !== [] || $methodCall->var === $current;
     }
 }
