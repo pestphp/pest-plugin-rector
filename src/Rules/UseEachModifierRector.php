@@ -13,6 +13,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\NodeFinder;
@@ -91,6 +92,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if (! $this->onlyMatchesTheItem($methodCall)) {
+            return null;
+        }
+
         if ($this->loopVariableUsedInChain($methodCall, $node->valueVar)) {
             return null;
         }
@@ -107,6 +112,23 @@ CODE_SAMPLE
         $result = $this->rebuildMethodChain($eachProperty, $methods);
 
         return new Expression($result);
+    }
+
+    private function onlyMatchesTheItem(MethodCall $methodCall): bool
+    {
+        foreach ($this->collectChainMethods($methodCall) as $method) {
+            if (! $method['name'] instanceof Identifier) {
+                return false;
+            }
+
+            $name = $method['name']->toString();
+
+            if (($method['is_property'] ?? false) ? $name !== 'not' : preg_match('/^to[A-Z]/', $name) !== 1) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function loopVariableUsedInChain(MethodCall $methodCall, Variable $loopVar): bool
