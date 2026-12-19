@@ -213,27 +213,26 @@ CODE_SAMPLE
 
     private function rebuildChainOnParam(MethodCall $methodCall): ?Expr
     {
-        $calls = [];
+        $links = [];
         $current = $methodCall;
 
-        while ($current instanceof MethodCall) {
-            $calls[] = $current;
+        while ($current instanceof MethodCall || $current instanceof PropertyFetch) {
+            $links[] = $current;
             $current = $current->var;
         }
 
-        $paramVar = new Variable(self::SEQUENCE_PARAM_NAME);
-
-        if ($current instanceof PropertyFetch) {
-            $base = new PropertyFetch($paramVar, new Identifier('not'));
-        } elseif ($current instanceof FuncCall) {
-            $base = $paramVar;
-        } else {
+        if (! $current instanceof FuncCall) {
             return null;
         }
 
-        $result = $base;
-        for ($i = count($calls) - 1; $i >= 0; $i--) {
-            $result = new MethodCall($result, $calls[$i]->name, $calls[$i]->args);
+        $result = new Variable(self::SEQUENCE_PARAM_NAME);
+
+        for ($i = count($links) - 1; $i >= 0; $i--) {
+            $link = $links[$i];
+
+            $result = $link instanceof MethodCall
+                ? new MethodCall($result, $link->name, $link->args)
+                : new PropertyFetch($result, $link->name);
         }
 
         return $result;
