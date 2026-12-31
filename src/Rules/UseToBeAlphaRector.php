@@ -80,7 +80,8 @@ CODE_SAMPLE
             $ctypeArg->value,
             self::MATCHER_NAME,
             [],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }

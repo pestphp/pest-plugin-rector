@@ -85,7 +85,8 @@ CODE_SAMPLE
             $objectArg->value,
             self::MATCHER_NAME,
             [new Arg($propertyArg->value)],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }

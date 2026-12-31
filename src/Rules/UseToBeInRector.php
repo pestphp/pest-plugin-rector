@@ -90,7 +90,8 @@ CODE_SAMPLE
             $needleArg->value,
             'toBeIn',
             [new Arg($haystackArg->value)],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }

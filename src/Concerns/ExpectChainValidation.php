@@ -97,8 +97,33 @@ trait ExpectChainValidation
         Expr $newExpectValue,
         string $matcherMethod,
         array $matcherArgs,
-        bool $needsNot
-    ): MethodCall {
+        bool $needsNot,
+        ?MethodCall $originalMatcher = null
+    ): ?MethodCall {
+        if ($originalMatcher instanceof MethodCall && $originalMatcher->args !== []) {
+            if (count($originalMatcher->args) !== 1) {
+                return null;
+            }
+
+            $message = $originalMatcher->args[0];
+            if (! $message instanceof Arg || $message->unpack || $message->byRef || ($message->name instanceof Identifier && $message->name->toString() !== 'message')) {
+                return null;
+            }
+
+            if (in_array($matcherMethod, ['toHaveKey', 'toHaveProperty'], true)) {
+                $message = clone $message;
+                $message->name = new Identifier('message');
+            } elseif (! in_array($matcherMethod, [
+                'toBeIn', 'toStartWith', 'toEndWith',
+                'toBeFile', 'toBeDirectory', 'toBeList', 'toBeDigits',
+                'toBeAlpha', 'toBeAlphaNumeric', 'toBeNan', 'toBeInfinite',
+            ], true)) {
+                return null;
+            }
+
+            $matcherArgs[] = $message;
+        }
+
         $expectCall->args[0] = new Arg($newExpectValue);
 
         if ($needsNot) {
