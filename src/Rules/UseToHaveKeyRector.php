@@ -85,7 +85,8 @@ CODE_SAMPLE
             $arrayArg->value,
             self::MATCHER_NAME,
             [new Arg($keyArg->value)],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }
