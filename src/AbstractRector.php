@@ -32,7 +32,6 @@ use PhpParser\Node\Stmt\TryCatch;
 use PhpParser\Node\Stmt\While_;
 use PhpParser\Node\VariadicPlaceholder;
 use Rector\NodeTypeResolver\Node\AttributeKey;
-use Rector\PhpParser\Enum\NodeGroup;
 use Rector\PhpParser\Node\FileNode;
 use Rector\Rector\AbstractRector as BaseAbstractRector;
 
@@ -341,11 +340,10 @@ abstract class AbstractRector extends BaseAbstractRector implements DocumentedRu
      */
     protected function getStatements(Node $node): ?array
     {
-        if (! NodeGroup::isStmtAwareNode($node)) {
+        if (! $this->isStatementsAwareNode($node)) {
             return null;
         }
 
-        /** @var StmtsAwareNode $node */
         return $node->stmts;
     }
 
@@ -354,11 +352,35 @@ abstract class AbstractRector extends BaseAbstractRector implements DocumentedRu
      */
     protected function setStatements(Node $node, array $stmts): void
     {
-        if (! NodeGroup::isStmtAwareNode($node)) {
+        if (! $this->isStatementsAwareNode($node)) {
             return;
         }
 
-        /** @var StmtsAwareNode $node */
         $node->stmts = $stmts;
+    }
+
+    /**
+     * @phpstan-assert-if-true StmtsAwareNode $node
+     */
+    private function isStatementsAwareNode(Node $node): bool
+    {
+        return $node instanceof Block
+            || $node instanceof Closure
+            || $node instanceof Case_
+            || $node instanceof Catch_
+            || $node instanceof ClassMethod
+            || $node instanceof Declare_
+            || $node instanceof Do_
+            || $node instanceof Else_
+            || $node instanceof ElseIf_
+            || $node instanceof Finally_
+            || $node instanceof For_
+            || $node instanceof Foreach_
+            || $node instanceof Function_
+            || $node instanceof If_
+            || $node instanceof Namespace_
+            || $node instanceof TryCatch
+            || $node instanceof While_
+            || $node instanceof FileNode;
     }
 }
