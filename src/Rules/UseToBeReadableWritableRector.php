@@ -93,7 +93,8 @@ CODE_SAMPLE
             $pathArg->value,
             $matcherMethod,
             [],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }

@@ -82,7 +82,8 @@ CODE_SAMPLE
             $pathArg->value,
             self::MATCHER_NAME,
             [],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }

@@ -90,7 +90,8 @@ CODE_SAMPLE
             $haystackArg->value,
             self::MATCHER_NAME,
             [new Arg($needleArg->value)],
-            $needsNot
+            $needsNot,
+            $node
         );
     }
 }
